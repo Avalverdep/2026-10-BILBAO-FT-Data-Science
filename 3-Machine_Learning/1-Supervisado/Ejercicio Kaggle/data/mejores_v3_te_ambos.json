@@ -1,0 +1,38 @@
+{
+  "mejores": {
+    "LightGBM": {
+      "n_estimators": 3502,
+      "learning_rate": 0.010235006784589405,
+      "num_leaves": 38,
+      "min_child_samples": 2,
+      "subsample": 0.8236602184585788,
+      "colsample_bytree": 0.2350467662403806,
+      "reg_lambda": 1.6406932907837273,
+      "reg_alpha": 0.07036987761499341
+    },
+    "XGBoost": {
+      "n_estimators": 1681,
+      "learning_rate": 0.019020409944162372,
+      "max_depth": 6,
+      "min_child_weight": 0.6523176441250064,
+      "subsample": 0.6325802250555347,
+      "colsample_bytree": 0.20931837835557407,
+      "reg_lambda": 0.08955784879523207,
+      "reg_alpha": 0.005726824241289293,
+      "gamma": 0.0001969083061472348
+    },
+    "HistGB": {
+      "max_iter": 1602,
+      "learning_rate": 0.020719805453627883,
+      "max_leaf_nodes": 25,
+      "min_samples_leaf": 2,
+      "l2_regularization": 0.19273663326633161,
+      "max_features": 0.231437950934373
+    }
+  },
+  "mae_busqueda": {
+    "LightGBM": 143.0,
+    "XGBoost": 140.1,
+    "HistGB": 143.2
+  }
+}

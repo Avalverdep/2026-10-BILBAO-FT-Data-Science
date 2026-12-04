@@ -201,6 +201,7 @@ def mostrar_partida(
     funcion_recompensa=None,
     pausa=0.5,
     determinista=False,
+    empieza_modelo=None
 ):
     """Reproduce una partida turno a turno mostrando recompensas en vivo."""
     env = connect_four_v3.env()
@@ -215,7 +216,10 @@ def mostrar_partida(
     nombre_modelo = os.path.splitext(os.path.basename(ruta_modelo))[0]
     nombre_rival = sparring.__name__
 
-    id_modelo = random.choice(["player_0", "player_1"])
+    if empieza_modelo is None:
+        id_modelo = random.choice(["player_0", "player_1"])
+    else:
+        id_modelo = "player_0" if empieza_modelo else "player_1"
     simbolos = {1: "🔴", -1: "🟡", 0: "⚪"}
 
     turno = 0

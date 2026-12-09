@@ -45,3 +45,16 @@ class Precio(models.Model):
 
     def __str__(self):
         return f'{self.carta.nombre} · {self.fecha} · {self.eur} €'
+
+class CartaColeccion(models.Model):
+    carta = models.ForeignKey(Carta, on_delete=models.PROTECT, related_name='en_coleccion')
+    caja = models.CharField(max_length=100)
+    acabado = models.CharField(max_length=30)
+    cantidad = models.PositiveIntegerField(default=1)
+    precio_compra = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    estado = models.CharField(max_length=30, blank=True)
+    idioma = models.CharField(max_length=5, blank=True)
+    fecha_alta = models.DateField(null=True, blank=True)
+
+def __str__(self):
+    return f'{self.cantidad}x {self.carta.nombre} [{self.acabado}] - {self.caja}'

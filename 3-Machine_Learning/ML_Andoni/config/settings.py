@@ -132,3 +132,6 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+CARPETA_DESCARGAS = BASE_DIR / 'datos_descargados'
+SCRYFALL_USER_AGENT = 'PredictorMagic/0.1'

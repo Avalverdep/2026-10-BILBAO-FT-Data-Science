@@ -283,6 +283,10 @@ function pintarPrediccion() {
         ${base ? `<small class="suave">Lo normal: ${pct(base)}${prob && base ? ` · esta carta: ×${(prob / base).toLocaleString('es-ES', { maximumFractionDigits: 1 })}` : ''}</small>` : ''}
       </div>`).join('')}</div>`;
   }
+  html += `<p class="suave" style="font-size:.8rem;margin-top:14px">${p.origen === 'nube'
+  ? `Calculado en la nube (AWS Lambda) en ${p.segundos_en_la_nube ?? '?'} s`
+  : 'Calculado en local'}</p>`;
+
   caja.innerHTML = html;
   caja.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => {
     estado.h = Number(b.dataset.h); pintarPrediccion();

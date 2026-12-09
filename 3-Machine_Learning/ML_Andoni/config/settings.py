@@ -135,3 +135,7 @@ MAILERS = {
 
 CARPETA_DESCARGAS = BASE_DIR / 'datos_descargados'
 SCRYFALL_USER_AGENT = 'PredictorMagic/0.1'
+
+USAR_NUBE = os.getenv('USAR_NUBE', '0') == '1'
+URL_NUBE = os.getenv('URL_NUBE', '')
+CLAVE_NUBE = os.getenv('CLAVE_NUBE', '')

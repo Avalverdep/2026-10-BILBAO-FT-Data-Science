@@ -1,0 +1,8 @@
+# Solo entra en la imagen lo que necesita la Lambda: el algoritmo, sus modelos y la carpeta nube/
+*
+!algoritmo/
+!nube/
+**/__pycache__
+algoritmo/modelos_entrenados/lstm*
+algoritmo/modelos_entrenados/*.keras
+algoritmo/modelos_entrenados/*.csv

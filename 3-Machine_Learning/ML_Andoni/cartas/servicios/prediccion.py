@@ -2,9 +2,13 @@
 El puente entre la web y el algoritmo. Saca de la base de datos lo que necesita predecir() y le da
 a la web lo que tiene que pintar. El algoritmo no sabe nada de Django: recibe números y devuelve números.
 """
+import json
+import logging
+import urllib.request
 from functools import lru_cache
 
 import pandas as pd
+from django.conf import settings
 
 from algoritmo import config as alg_config
 from algoritmo import datos as alg_datos
@@ -13,6 +17,55 @@ from cartas.models import Carta, Precio
 from cartas.servicios.dataset import FORMATOS, tabla_cartas
 
 DIAS_HISTORIAL = 120      # cuántos días de precios se mandan a la gráfica
+log = logging.getLogger(__name__)
+
+
+def _a_json(v):
+    """Lo que no sabe convertir json (fechas, números de numpy) a algo que sí. Los NaN se quedan NaN:
+    Python los manda y los lee en JSON igual que en local (un None rompería las cuentas del modelo)."""
+    if isinstance(v, pd.Timestamp):
+        return v.isoformat()
+    if hasattr(v, 'item'):                        # numpy.int64, numpy.float32...
+        return v.item()
+    return v
+
+
+def _llamar_a_la_nube(serie, datos_carta):
+    """POST a la Lambda con la serie y los datos de la carta. Devuelve su respuesta (dict)."""
+    cuerpo = {'serie': {'fechas': [f.strftime('%Y-%m-%d') for f in serie.index],
+                        'precios': [float(p) for p in serie]},
+              'carta': {k: _a_json(v) for k, v in datos_carta.items()}}
+    peticion = urllib.request.Request(settings.URL_NUBE, data=json.dumps(cuerpo).encode(), method='POST',
+                                      headers={'Content-Type': 'application/json', 'x-clave': settings.CLAVE_NUBE})
+    try:
+        with urllib.request.urlopen(peticion, timeout=30) as r:
+            resultado = json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 400:                         # la nube dice que los datos no valen (p. ej. pocos días)
+            raise ValueError(json.load(e).get('error', 'datos no válidos'))
+        raise
+    if 'predicciones' in resultado:               # en JSON los horizontes llegan como texto: '7' -> 7
+        resultado['predicciones'] = {int(h): v for h, v in resultado['predicciones'].items()}
+    return resultado
+
+
+def predecir_carta(serie, datos_carta):
+    """
+    En la nube (AWS Lambda) si USAR_NUBE está activo; si la nube falla (sin internet, apagada...),
+    con el modelo local. La web funciona siempre: es el plan B de la demo.
+    """
+    if getattr(settings, 'USAR_NUBE', False) and getattr(settings, 'URL_NUBE', ''):
+        try:
+            resultado = _llamar_a_la_nube(serie, datos_carta)
+            resultado['origen'] = 'nube'
+            return resultado
+        except ValueError:
+            raise
+        except Exception as e:                    # cualquier otro fallo de la nube -> modelo local
+            log.warning('La nube no responde (%s): uso el modelo local', e)
+    resultado = predecir(serie, datos_carta)
+    resultado['origen'] = 'local'
+    return resultado
 
 
 def _imagenes(datos):
@@ -130,7 +183,7 @@ def ficha(carta_id, acabado=None):
     datos_carta = tabla_cartas(Carta.objects.filter(pk=carta.pk)).iloc[0].to_dict()
     datos_carta['acabado_serie'] = acabado
     try:
-        respuesta['prediccion'] = predecir(serie, datos_carta)
+        respuesta['prediccion'] = predecir_carta(serie, datos_carta)
     except ValueError as e:                     # p. ej. menos de 31 días de precios
         respuesta['prediccion'] = {'tipo': 'sin_datos', 'motivo': str(e)}
     except FileNotFoundError:

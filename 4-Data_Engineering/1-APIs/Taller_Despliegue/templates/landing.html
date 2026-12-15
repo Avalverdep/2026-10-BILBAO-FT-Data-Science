@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Advertising API · Predicción de ventas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+    <header class="cabecera">
+        <span class="marca">Advertising<span class="acento">API</span></span>
+        <span class="estado" id="estado"><span class="punto"></span>Comprobando modelo…</span>
+    </header>
+
+    <main>
+        <section class="intro">
+            <h1>¿Cuánto venderás con lo que gastas en anuncios?</h1>
+            <p>Un modelo de regresión entrenado con el histórico de la empresa predice las ventas
+               a partir de la inversión en televisión, radio y prensa. Mueve los mandos y míralo en directo.</p>
+        </section>
+
+        <!-- ===== PROBADOR: llama a /api/v1/predict ===== -->
+        <section class="probador">
+            <div class="mandos">
+                <div class="mando">
+                    <div class="mando-cabecera">
+                        <label for="tv">Televisión</label>
+                        <input class="cifra" type="number" id="tv-num" min="0" max="600" step="0.1" value="150">
+                    </div>
+                    <input class="barra" type="range" id="tv" min="0" max="600" step="0.1" value="150">
+                </div>
+                <div class="mando">
+                    <div class="mando-cabecera">
+                        <label for="radio">Radio</label>
+                        <input class="cifra" type="number" id="radio-num" min="0" max="60" step="0.1" value="25">
+                    </div>
+                    <input class="barra" type="range" id="radio" min="0" max="60" step="0.1" value="25">
+                </div>
+                <div class="mando">
+                    <div class="mando-cabecera">
+                        <label for="newspaper">Periódicos</label>
+                        <input class="cifra" type="number" id="newspaper-num" min="0" max="120" step="0.1" value="30">
+                    </div>
+                    <input class="barra" type="range" id="newspaper" min="0" max="120" step="0.1" value="30">
+                </div>
+            </div>
+
+            <div class="resultado">
+                <span class="resultado-etiqueta">Ventas previstas</span>
+                <span class="resultado-cifra" id="prediccion">—</span>
+                <span class="resultado-unidad">unidades</span>
+                <code class="peticion" id="peticion"></code>
+            </div>
+        </section>
+
+        <!-- ===== ENDPOINTS ===== -->
+        <section class="endpoints">
+            <h2>Endpoints</h2>
+
+            <article class="endpoint">
+                <span class="metodo">GET</span>
+                <code class="ruta">/api/v1/predict?tv=150&radio=25&newspaper=30</code>
+                <p>Ventas previstas para una inversión en TV, radio y periódicos.</p>
+                <button class="copiar" data-ruta="/api/v1/predict?tv=150&radio=25&newspaper=30">Copiar</button>
+            </article>
+
+            <!-- RETRAIN: descomentar cuando llegues a ese endpoint -->
+            <article class="endpoint">
+                <span class="metodo">GET</span>
+                <code class="ruta">/api/v1/retrain/</code>
+                <p>Reentrena el modelo si hay datos nuevos y devuelve sus métricas.</p>
+                <button class="copiar" data-ruta="/api/v1/retrain/">Copiar</button>
+            </article>
+
+            <div class="reentrenar">
+                <button id="boton-retrain">Reentrenar con datos nuevos</button>
+                <p class="retrain-salida" id="retrain-salida"></p>
+            </div>
+
+        </section>
+    </main>
+
+    <footer>Taller de despliegue · Flask · Andoni Valverde</footer>
+        <dialog class="modal" id="modal-csv">
+        <div class="modal-cabecera">
+            <span class="modal-chip" id="modal-chip">Datos nuevos</span>
+            <button class="modal-cerrar" id="modal-cerrar" aria-label="Cerrar">×</button>
+        </div>
+        <h3 id="modal-titulo">Modelo reentrenado</h3>
+        <p class="modal-texto" id="modal-texto"></p>
+        <div class="modal-metricas">
+            <div><span class="modal-etiqueta">RMSE</span><span class="modal-valor" id="modal-rmse">—</span></div>
+            <div><span class="modal-etiqueta">MAPE</span><span class="modal-valor" id="modal-mape">—</span></div>
+        </div>
+        <button class="modal-ok" id="modal-ok">Entendido</button>
+    </dialog>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
